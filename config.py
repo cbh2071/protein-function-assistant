@@ -51,6 +51,22 @@ AVAILABLE_MCP_TOOLS = {
             "limit": {"type": "integer", "description": "可选，限制返回结果的数量，默认为 10。", "required": False}
         },
         "returns": {"type": "array", "description": "包含蛋白质列表的数组，每个蛋白质是一个包含 'id', 'name', 'organism' 等信息的对象，或包含 'error' 的字典。"}
+    },
+    "batch_get_protein_data": {
+        "description": "根据 UniProt 登录号或入口名称列表，批量并发获取蛋白质的详细信息（如序列、物种）。用于在获得 ID 列表后高效获取多个蛋白质的数据。",
+        "parameters": {
+            "identifiers": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "必需，包含 UniProt 登录号或入口名称的字符串列表。建议列表长度不超过 20。",
+                "required": True
+            }
+        },
+        "returns": {
+            "type": "object",
+            "description": "包含 'batch_results' 键的字典，其值是一个字典，映射输入的 identifier 到其查询结果。每个结果要么是包含蛋白质信息（如 'sequence', 'organism', 'id'）的字典，要么是包含 'error' 键的字典。"
+            # 示例: {"batch_results": {"P00533": {"sequence": "...", ...}, "BAD_ID": {"error": "Not found"}}}
+        }
     }
 }
 

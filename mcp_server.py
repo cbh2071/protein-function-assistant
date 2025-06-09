@@ -202,6 +202,60 @@ async def search_proteins(query: str, species_filter: Optional[str] = None, keyw
         logger.exception("Unexpected error in search_proteins tool")
         return {"error": f"Internal server error during protein search: {type(e).__name__}"}
 
+@mcp.tool()
+async def batch_get_protein_data(identifiers: List[str]) -> Dict[str, Any]:
+    """
+    根据 UniProt 登录号或入口名称列表，批量获取蛋白质的详细信息。
+
+    Args:
+        identifiers: 必需，包含 UniProt 登录号或入口名称的字符串列表。建议列表长度不超过 20 以免超时。
+
+    Returns:
+        一个字典，键是输入的 identifier，值是包含该蛋白质信息（如 'sequence', 'organism', 'id'）的字典；
+        如果某个 identifier 查询失败或未找到，对应的值将是一个包含 'error' 键的字典。
+        如果整个批量操作失败，可能返回一个顶层的 error 字典。
+    """
+    max_batch_size = 20 # 设置一个合理的批处理大小限制
+    if not identifiers:
+        return {"error": "Identifier list cannot be empty."}
+    if len(identifiers) > max_batch_size:
+         logger.warning(f"Batch size ({len(identifiers)}) exceeds limit ({max_batch_size}). Truncating list.")
+         identifiers = identifiers[:max_batch_size]
+         # 可以考虑在结果中加一个 warning 字段
+
+    logger.info(f"Tool 'batch_get_protein_data' called for {len(identifiers)} identifiers.")
+
+    # --- 使用 asyncio.gather 实现并发获取 ---
+    tasks = [fetch_protein_data(ident) for ident in identifiers]
+    try:
+        # gather 会并发执行所有 task，并按顺序返回结果列表
+        results_list = await asyncio.gather(*tasks, return_exceptions=True)
+        # return_exceptions=True 让 gather 在遇到异常时不立即失败，而是将异常对象作为结果返回
+    except Exception as e:
+        logger.exception("Unexpected error during asyncio.gather for batch fetch.")
+        return {"error": f"Internal error during batch processing: {type(e).__name__}"}
+
+    # --- 整理结果 ---
+    batch_results: Dict[str, Any] = {}
+    for identifier, result_or_exc in zip(identifiers, results_list):
+        if isinstance(result_or_exc, Exception):
+            # 如果 gather 捕获到了 fetch_protein_data 中的异常
+            logger.error(f"Error fetching data for identifier '{identifier}': {result_or_exc}")
+            batch_results[identifier] = {"error": f"Failed to fetch data: {type(result_or_exc).__name__}"}
+        elif result_or_exc is None:
+            # 如果 fetch_protein_data 返回 None (未找到或内部错误)
+            logger.warning(f"No data found or fetch failed for identifier '{identifier}'.")
+            batch_results[identifier] = {"error": "Identifier not found or data retrieval failed."}
+        else:
+            # 成功获取数据
+            batch_results[identifier] = result_or_exc
+
+    logger.info(f"Batch fetch complete. Returning results for {len(batch_results)} identifiers.")
+    # 将整理好的字典作为最终结果返回
+    # 注意：我们将结果包装在一个名为 "batch_results" 的键下，以便 AgentCore 区分
+    return {"batch_results": batch_results}
+# --- ---------------- ---
+
 # --- 启动服务器 ---
 if __name__ == "__main__":
     logger.info("Starting MCP server with stdio transport...")
