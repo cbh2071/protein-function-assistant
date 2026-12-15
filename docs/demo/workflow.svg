@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="228" viewBox="0 0 850 228" role="img" aria-labelledby="title desc">
+  <title id="title">从提问到数据库查询和功能预测</title>
+  <desc id="desc">用户提问后由智能体规划，MCP 调用数据库查询工具和功能预测工具。组合请求先取氨基酸序列，再运行预测。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#586776" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="850" height="228" rx="8" fill="#f7f9fa"/>
+  <g fill="none" stroke="#586776" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)">
+    <path d="M173 114h38"/>
+    <path d="M375 114h38"/>
+    <path d="M557 114h24V52h46"/>
+    <path d="M557 114h24v62h46"/>
+    <path d="M731 89v48"/>
+  </g>
+  <g stroke-width="1.5">
+    <rect x="20" y="74" width="151" height="80" rx="8" fill="#ffffff" stroke="#c9d3da"/>
+    <rect x="214" y="74" width="159" height="80" rx="8" fill="#ffffff" stroke="#c9d3da"/>
+    <rect x="416" y="74" width="139" height="80" rx="8" fill="#ffffff" stroke="#c9d3da"/>
+    <rect x="631" y="16" width="199" height="70" rx="8" fill="#e6f4f0" stroke="#7fbaa9"/>
+    <rect x="631" y="141" width="199" height="70" rx="8" fill="#fbefe2" stroke="#dbad7e"/>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+    <g font-size="20" font-weight="700" fill="#172532">
+      <text x="95" y="108">用户提问</text>
+      <text x="293" y="108">智能体</text>
+      <text x="485" y="108">MCP</text>
+      <text x="730" y="46">查询数据库</text>
+      <text x="730" y="171">预测分子功能</text>
+    </g>
+    <g font-size="14" fill="#435566">
+      <text x="95" y="133">自然语言</text>
+      <text x="293" y="133">判断要调用的工具</text>
+      <text x="485" y="133">执行工具调用</text>
+      <text x="730" y="69">UniProtKB / RCSB PDB</text>
+      <text x="730" y="194">GO 编号与类别分数</text>
+    </g>
+    <text x="744" y="119" text-anchor="start" font-size="14" fill="#435566">氨基酸序列</text>
+  </g>
+</svg>
